@@ -1,0 +1,24 @@
+name: "Hello PR Action"
+description: "Posts 'helloworld' as a comment on pull requests"
+author: "Yang Shen"
+
+inputs:
+  github_token:
+    description: "GitHub token with permission to comment on PRs"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Post Helloworld comment
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        curl -sS \
+          -X POST \
+          -H "Authorization: Bearer $GITHUB_TOKEN" \
+          -H "Accept: application/vnd.github+json" \
+          "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+          -d '{"body":"helloworld from hello-pr-action"}'
